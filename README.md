@@ -1,5 +1,5 @@
 
-````markdown
+
 # Warehouse Management API
 
 A simple RESTful API for managing a shop's warehouse inventory, built with **Java 17+** and **Spring Boot 3.x**.  
@@ -50,7 +50,7 @@ This API allows managing **Items** and their **Variants**, including:
 ```bash
 git clone <YOUR_REPO_URL>
 cd warehouse
-````
+```
 
 2. Build the project:
 
