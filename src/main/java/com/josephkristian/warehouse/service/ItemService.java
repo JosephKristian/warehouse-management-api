@@ -1,5 +1,6 @@
 package com.josephkristian.warehouse.service;
 
+import com.josephkristian.warehouse.exception.ResourceNotFoundException;
 import com.josephkristian.warehouse.model.Item;
 import com.josephkristian.warehouse.model.Variant;
 import com.josephkristian.warehouse.repository.ItemRepository;
@@ -7,7 +8,7 @@ import com.josephkristian.warehouse.repository.VariantRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
+
 
 @Service
 public class ItemService {
@@ -33,7 +34,7 @@ public class ItemService {
 
     public Item getItemById(Long id) {
         return itemRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Item not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Item with id " + id + " not found"));
     }
 
     public void deleteItem(Long id) {
