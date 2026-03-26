@@ -1,10 +1,12 @@
 package com.josephkristian.warehouse.controller;
 
+import com.josephkristian.warehouse.dto.ApiResponse;
 import com.josephkristian.warehouse.model.Item;
 import com.josephkristian.warehouse.model.Variant;
 import com.josephkristian.warehouse.service.ItemService;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -19,29 +21,33 @@ public class ItemController {
     }
 
     @GetMapping
-    public List<Item> getItems() {
-        return itemService.getAllItems();
+    public ResponseEntity<ApiResponse<List<Item>>> getItems() {
+        List<Item> items = itemService.getAllItems();
+        return ResponseEntity.ok(new ApiResponse<>(200, "Items retrieved successfully", items));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Item addItem(@RequestBody Item item) {
-        return itemService.createItem(item);
+    public ResponseEntity<ApiResponse<Item>> addItem(@RequestBody Item item) {
+        Item saved = itemService.createItem(item);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(new ApiResponse<>(201, "Item created successfully", saved));
     }
 
     @GetMapping("/{id}")
-    public Item getItem(@PathVariable Long id) {
-        return itemService.getItemById(id);
+    public ResponseEntity<ApiResponse<Item>> getItem(@PathVariable Long id) {
+        Item item = itemService.getItemById(id);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Item retrieved successfully", item));
     }
 
     @DeleteMapping("/{id}")
-    public String deleteItem(@PathVariable Long id) {
+    public ResponseEntity<ApiResponse<String>> deleteItem(@PathVariable Long id) {
         itemService.deleteItem(id);
-        return "Deleted item " + id;
+        return ResponseEntity.ok(new ApiResponse<>(200, "Item deleted successfully", "Deleted item " + id));
     }
 
     @PostMapping("/sell/{variantId}")
-    public Variant sellVariant(@PathVariable Long variantId, @RequestParam int quantity) {
-        return itemService.sellVariant(variantId, quantity);
+    public ResponseEntity<ApiResponse<Variant>> sellVariant(@PathVariable Long variantId, @RequestParam int quantity) {
+        Variant updated = itemService.sellVariant(variantId, quantity);
+        return ResponseEntity.ok(new ApiResponse<>(200, "Variant sold successfully", updated));
     }
 }
