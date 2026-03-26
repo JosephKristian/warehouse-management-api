@@ -38,7 +38,9 @@ public class ItemService {
     }
 
     public void deleteItem(Long id) {
-        itemRepository.deleteById(id);
+        Item item = itemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Item with id " + id + " not found"));
+        itemRepository.delete(item);
     }
 
     public Variant sellVariant(Long variantId, int quantity) {
