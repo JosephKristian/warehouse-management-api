@@ -1,0 +1,52 @@
+package com.josephkristian.warehouse.service;
+
+import com.josephkristian.warehouse.model.Item;
+import com.josephkristian.warehouse.model.Variant;
+import com.josephkristian.warehouse.repository.ItemRepository;
+import com.josephkristian.warehouse.repository.VariantRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class ItemService {
+
+    private final ItemRepository itemRepository;
+    private final VariantRepository variantRepository;
+
+    public ItemService(ItemRepository itemRepository, VariantRepository variantRepository) {
+        this.itemRepository = itemRepository;
+        this.variantRepository = variantRepository;
+    }
+
+    public List<Item> getAllItems() {
+        return itemRepository.findAll();
+    }
+
+    public Item createItem(Item item) {
+        if(item.getVariants() != null) {
+            item.getVariants().forEach(v -> v.setItem(item));
+        }
+        return itemRepository.save(item);
+    }
+
+    public Item getItemById(Long id) {
+        return itemRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Item not found"));
+    }
+
+    public void deleteItem(Long id) {
+        itemRepository.deleteById(id);
+    }
+
+    public Variant sellVariant(Long variantId, int quantity) {
+        Variant variant = variantRepository.findById(variantId)
+                .orElseThrow(() -> new RuntimeException("Variant not found"));
+        if(variant.getStock() < quantity) {
+            throw new RuntimeException("Not enough stock");
+        }
+        variant.setStock(variant.getStock() - quantity);
+        return variantRepository.save(variant);
+    }
+}
