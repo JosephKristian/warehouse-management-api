@@ -1,5 +1,6 @@
 package com.josephkristian.warehouse.service;
 
+import com.josephkristian.warehouse.exception.InsufficientStockException;
 import com.josephkristian.warehouse.exception.ResourceNotFoundException;
 import com.josephkristian.warehouse.model.Item;
 import com.josephkristian.warehouse.model.Variant;
@@ -45,9 +46,13 @@ public class ItemService {
 
     public Variant sellVariant(Long variantId, int quantity) {
         Variant variant = variantRepository.findById(variantId)
-                .orElseThrow(() -> new RuntimeException("Variant not found"));
-        if(variant.getStock() < quantity) {
-            throw new RuntimeException("Not enough stock");
+            .orElseThrow(() -> new ResourceNotFoundException("Variant not found: " + variantId));
+
+        if (variant.getStock() < quantity) {
+            throw new InsufficientStockException(
+                "Not enough stock for variant: " + variant.getName() + 
+                ". Available stock: " + variant.getStock()
+            );
         }
         variant.setStock(variant.getStock() - quantity);
         return variantRepository.save(variant);
